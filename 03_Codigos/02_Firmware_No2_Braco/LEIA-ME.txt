@@ -1,0 +1,4 @@
+FIRMWARE DO NO 2 (BRACO): Muscle Sensor v3 (sEMG, GPIO34) + MPU-6050 (IMU)
+Abra no Arduino IDE o arquivo  no2_braco/no2_braco.ino  (a pasta e o arquivo precisam ter o mesmo nome).
+Placa: ESP32 Dev Module. Nome Bluetooth do no: WBAN-N2. Use apenas bibliotecas que ja vem com o pacote esp32.
+Passo a passo completo no relatorio (secao "Guia de Reproducao").

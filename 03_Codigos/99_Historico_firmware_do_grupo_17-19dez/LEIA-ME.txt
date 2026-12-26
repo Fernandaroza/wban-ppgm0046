@@ -1,0 +1,4 @@
+HISTORICO. NAO USE ESTES ARQUIVOS PARA REPRODUZIR A MONTAGEM FINAL.
+E o firmware e o monitor (Streamlit) usados nos testes de 17 a 19/12 pelo grupo (no1_pulso_v7, no2_braco_v1,
+ble_dashboard.py). Usa outros UUIDs Bluetooth e outras taxas. O video V05 mostra esse monitor.
+A montagem final usa as pastas 01, 02 e 03 desta pasta (Codigos).

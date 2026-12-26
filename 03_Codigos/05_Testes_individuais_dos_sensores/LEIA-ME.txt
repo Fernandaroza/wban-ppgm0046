@@ -1,0 +1,3 @@
+Sketches do grupo para testar cada modulo sozinho (max30102, mpu6050, emg, ad8232), sem Bluetooth do painel.
+O ad8232 pertence ao no de ECG, que foi cancelado; esta ali apenas como registro.
+Abra o .ino de dentro da propria pasta, escolha ESP32 Dev Module e abra o Monitor Serial.

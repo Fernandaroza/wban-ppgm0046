@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-br"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WBAN - painel ao vivo</title>
+<style>
+:root{--bg:#0f1420;--card:#1a2233;--line:#2a3550;--tx:#e8edf7;--mut:#8b97b3;--ok:#3bb273;--bad:#e5484d;--c1:#ff6b81;--c2:#4dabf7;--c3:#51cf66;--c4:#fcc419}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px system-ui,Segoe UI,Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+h1{font-size:18px;margin:0 auto 0 0}
+.chip{padding:4px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13px}
+.chip.ok{border-color:var(--ok);color:var(--ok)}.chip.bad{border-color:var(--bad);color:var(--bad)}
+button,select{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:14px}
+button.on{background:#2b3a66;border-color:#4d6bd6}
+main{padding:14px;display:grid;gap:14px;max-width:1200px;margin:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.s{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.s small{color:var(--mut);display:block}.s b{font-size:24px}.s span{color:var(--mut);font-size:13px;display:block}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;position:relative}
+.panel h2{font-size:14px;margin:0 0 6px;color:var(--mut);font-weight:600;display:flex;gap:10px;flex-wrap:wrap}
+.panel h2 i{font-style:normal;color:var(--tx)}
+canvas{width:100%;height:190px;display:block;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:#000c;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px;display:none;white-space:nowrap}
+.warn{background:#3a1f24;border:1px solid var(--bad);border-radius:10px;padding:8px 12px;display:none}
+.lg{display:inline-flex;align-items:center;gap:4px;color:var(--tx)}.lg u{width:10px;height:3px;display:inline-block;border-radius:2px}
+
+.res{background:linear-gradient(135deg,#1c2a4a,#1a2233);border:1px solid #3b5bdb;border-radius:14px;padding:14px 16px}
+.res h2{margin:0 0 8px;font-size:15px;color:#9bb4ff}
+.res ul{margin:0;padding-left:18px}.res li{margin:4px 0;font-size:16px;line-height:1.35}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.bar{height:14px;background:#0c111c;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin:6px 0}
+.bar i{display:block;height:100%;width:0;background:var(--c2);transition:width .3s,background .3s}
+.big{font-size:22px;font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.nota{color:var(--mut);font-size:12.5px;line-height:1.4;margin-top:8px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}summary{cursor:pointer;color:var(--mut)}
+details p,details li{font-size:13.5px;line-height:1.45;color:#c4cde2}
+</style></head><body>
+<header>
+ <h1>WBAN · painel ao vivo</h1>
+ <span id="nos" class="chip">sem nós</span>
+ <span id="perda" class="chip">perda: –</span>
+ <select id="win"><option value="5">5 s</option><option value="10" selected>10 s</option><option value="30">30 s</option><option value="60">60 s</option></select>
+ <button id="pause">⏸ Pausar</button>
+</header>
+<main>
+ <div id="warn" class="warn"></div>
+ <div class="res"><h2>O que os sensores estão dizendo agora</h2><ul id="msgs"><li>aguardando dados…</li></ul></div>
+ <div class="two">
+  <div class="panel"><h2>Músculo · nó do braço (sEMG)</h2>
+   <div class="big" id="m_estado">–</div>
+   <div class="bar"><i id="m_bar"></i></div><div class="nota" id="m_pct">–</div>
+   <div style="margin-top:10px"><b>Fadiga (indicativo):</b> <span class="big" id="f_nivel">–</span></div>
+   <div class="bar"><i id="f_bar"></i></div>
+   <ul id="f_mot" class="nota" style="padding-left:18px;margin:4px 0"></ul>
+   <div class="btns"><button onclick="cal('repouso')">1 · Calibrar repouso (5 s)</button><button onclick="cal('maxima')">2 · Calibrar força máxima (5 s)</button><button onclick="cal('reset')">Zerar</button></div>
+   <div class="nota" id="cal_msg"></div></div>
+  <div class="panel"><h2>Pulso · nó 1 (PPG)</h2>
+   <div class="stats" style="margin-top:4px"><div class="s"><small>Freq. cardíaca</small><b id="p_fc">–</b><span>bpm (estimada)</span></div>
+   <div class="s"><small>SpO₂ estimada</small><b id="p_spo2">–</b><span>% · sem calibração</span></div></div>
+   <div class="nota" id="p_q">Qualidade do sinal: –</div>
+   <div class="nota">No pulso o sinal é fraco e sensível a movimento. A SpO₂ é só uma estimativa para estudo, não use como medida de saúde.</div></div>
+ </div>
+ <div class="panel"><h2>Escala de Borg (esforço percebido) <select id="b_esc" onchange="borgUI()"><option value="cr10">CR10 (0 a 10)</option><option value="6-20">6 a 20</option></select> <i id="b_ult">nenhum registro</i></h2>
+  <div class="btns" id="b_btns" style="margin-top:0"></div>
+  <div class="nota">Pergunte à pessoa "quão difícil está?" e toque no número. Cada toque fica marcado no gráfico do sEMG e salvo em <b>borg.csv</b> na pasta da sessão, para comparar depois com os sensores.</div></div>
+ <div class="stats">
+  <div class="s"><small>sEMG agora</small><b id="s_now">–</b><span>V na saída do sensor</span></div>
+  <div class="s"><small>sEMG média / pico (janela)</small><b id="s_avg">–</b><span id="s_pk"></span></div>
+  <div class="s"><small>|a| (aceleração)</small><b id="a_mag">–</b><span>parado ≈ 1,00 g</span></div>
+  <div class="s"><small>Taxa</small><b id="rate">–</b><span>amostras/s (sEMG · IMU)</span></div>
+ </div>
+ <div class="panel"><h2>Envoltória do sEMG (V) <i id="h_semg"></i></h2><canvas id="c_semg"></canvas><div class="tip"></div></div>
+ <div class="panel"><h2>Aceleração (g) <span class="lg"><u style="background:var(--c2)"></u>x</span><span class="lg"><u style="background:var(--c3)"></u>y</span><span class="lg"><u style="background:var(--c4)"></u>z</span></h2><canvas id="c_acc"></canvas><div class="tip"></div></div>
+ <div class="panel"><h2>Giroscópio (°/s) <span class="lg"><u style="background:var(--c2)"></u>x</span><span class="lg"><u style="background:var(--c3)"></u>y</span><span class="lg"><u style="background:var(--c4)"></u>z</span></h2><canvas id="c_gyr"></canvas><div class="tip"></div></div>
+ <div class="panel" id="p_ppg" style="display:none"><h2>PPG (contagens) <span class="lg"><u style="background:var(--c1)"></u>vermelho</span><span class="lg"><u style="background:var(--c2)"></u>IR</span></h2><canvas id="c_ppg"></canvas><div class="tip"></div></div>
+<details><summary>Como interpretar e limites da análise</summary>
+<ul>
+<li><b>% da força máxima:</b> compara o sinal agora com o seu máximo. Calibre repouso e força máxima para valer mais; sem calibrar, usa o maior valor da sessão.</li>
+<li><b>Repetições:</b> cada contração acima de 15 % da força máxima, com pelo menos 0,5 s.</li>
+<li><b>Fadiga:</b> soma pontos por (1) queda do pico das contrações em relação às 3 primeiras, (2) amplitude subindo ou caindo numa contração mantida e (3) aumento do tremor no giroscópio. Baixa = 1 ponto, moderada = 2-3, alta = 4 ou mais.</li>
+<li><b>Limite importante:</b> o Muscle Sensor v3 entrega só a envoltória do sinal, não o sinal bruto. Por isso <b>não dá para calcular a frequência mediana</b>, o índice de fadiga mais aceito. O resultado aqui é um indício, não um diagnóstico, e ainda não foi validado.</li>
+<li><b>Frequência cardíaca:</b> vem dos picos do sinal infravermelho do MAX30102 e é descartada se o pulso se mexer. Precisa de bom contato com a pele.</li>
+</ul></details></main>
+<script>
+const ACC=8192, GYR=65.5, ADCV=3.3/4095, DIV=1.48;
+const D={};const key=p=>Object.keys(D).find(k=>k.startsWith(p));
+function cal(m){fetch('/cal?modo='+m)}
+const EMPTY={t:[],v:[],i:0};let LIM=null,BORG=[];
+const CR=['nenhum','muito, muito leve','muito leve','leve','moderado','um pouco forte','forte','','muito forte','','máximo'];
+function borgUI(){const e=$('b_esc').value,b=$('b_btns');b.innerHTML='';const vs=e=='cr10'?[0,0.5,1,2,3,4,5,6,7,8,9,10]:[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20];vs.forEach(v=>{const x=document.createElement('button');x.textContent=v;x.onclick=()=>fetch('/borg?e='+e+'&v='+v);b.appendChild(x)})}
+let paused=false, frozen=null;
+const $=id=>document.getElementById(id);
+$('pause').onclick=()=>{paused=!paused;$('pause').classList.toggle('on',paused);$('pause').textContent=paused?'▶ Continuar':'⏸ Pausar';frozen=paused?tEnd():null;draw()};
+$('win').onchange=draw;
+function tEnd(){let m=0;for(const k in D){const t=D[k].t;if(t.length)m=Math.max(m,t[t.length-1])}return m}
+
+class Chart{
+ constructor(id,series,colors,fmt){this.c=$(id);this.x=this.c.getContext('2d');this.series=series;this.colors=colors;this.fmt=fmt;this.hover=null;this.tip=this.c.nextElementSibling;
+  const mv=e=>{const r=this.c.getBoundingClientRect();this.hover=(e.touches?e.touches[0].clientX:e.clientX)-r.left;this.tip.style.display='block';draw()};
+  this.c.addEventListener('pointermove',mv);this.c.addEventListener('pointerdown',mv);
+  this.c.addEventListener('pointerleave',()=>{this.hover=null;this.tip.style.display='none';draw()});}
+ draw(src,te,win,yfix,floor0,lines,marks){
+  const c=this.c,dpr=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;
+  if(c.width!==W*dpr){c.width=W*dpr;c.height=H*dpr}
+  const x=this.x;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  const L=44,R=8,T=6,B=18,pw=W-L-R,ph=H-T-B,t0=te-win;
+  const ts=src.t;let a=0;{let lo=0,hi=ts.length;while(lo<hi){const m=(lo+hi)>>1;ts[m]<t0?lo=m+1:hi=m}a=lo}
+  let b=ts.length;{let lo=a,hi=ts.length;while(lo<hi){const m=(lo+hi)>>1;ts[m]<=te?lo=m+1:hi=m}b=lo}
+  const vals=[];for(let k=0;k<this.series.length;k++){vals.push([]);for(let i=a;i<b;i++)vals[k].push(this.series[k](src.v[i]))}
+  let mn=Infinity,mx=-Infinity;vals.forEach(v=>v.forEach(y=>{if(y<mn)mn=y;if(y>mx)mx=y}));
+  if(!isFinite(mn)){x.fillStyle='#8b97b3';x.fillText('aguardando dados…',L+10,H/2);return}
+  if(yfix){mn=Math.min(mn,yfix[0]);mx=Math.max(mx,yfix[1])}
+  if(lines)lines.forEach(l=>{mn=Math.min(mn,l.v);mx=Math.max(mx,l.v)});
+  if(mx-mn<1e-6){mx+=1;mn-=1}const pad=(mx-mn)*.08;mn-=pad;mx+=pad;if(floor0&&mn<0)mn=0;
+  const X=t=>L+(t-t0)/win*pw,Y=v=>T+(1-(v-mn)/(mx-mn))*ph;
+  x.strokeStyle='#2a3550';x.fillStyle='#8b97b3';x.font='11px system-ui';x.lineWidth=1;
+  for(let g=0;g<=4;g++){const v=mn+(mx-mn)*g/4,y=Y(v);x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();x.fillText(this.fmt(v),2,y+4)}
+  for(let g=0;g<=4;g++){const t=t0+win*g/4;x.fillText((t-te).toFixed(0)+'s',X(t)-8,H-3)}
+  if(lines)lines.forEach(l=>{x.save();x.setLineDash([6,4]);x.strokeStyle=l.c;x.lineWidth=1.2;const y=Y(l.v);x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();x.restore();x.fillStyle=l.c;x.fillText(l.t,L+4,y-3)});
+  if(marks)marks.forEach(m=>{if(m.t<t0||m.t>te)return;const px=X(m.t);x.save();x.setLineDash([3,3]);x.strokeStyle='#c77dff';x.lineWidth=1.4;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+ph);x.stroke();x.restore();x.fillStyle='#c77dff';x.font='bold 12px system-ui';x.fillText('Borg '+m.v,px+3,T+12);x.font='11px system-ui'});
+  const step=Math.max(1,Math.floor((b-a)/(pw*2)));
+  vals.forEach((v,k)=>{x.strokeStyle=this.colors[k];x.lineWidth=1.6;x.beginPath();let f=true;for(let i=0;i<v.length;i+=step){const px=X(ts[a+i]),py=Y(v[i]);f?x.moveTo(px,py):x.lineTo(px,py);f=false}x.stroke()});
+  if(this.hover!==null&&b>a){const tt=t0+(this.hover-L)/pw*win;let best=a;for(let i=a;i<b;i++)if(Math.abs(ts[i]-tt)<Math.abs(ts[best]-tt))best=i;
+   const px=X(ts[best]);x.strokeStyle='#fff6';x.beginPath();x.moveTo(px,T);x.lineTo(px,T+ph);x.stroke();
+   this.tip.innerHTML='t='+(ts[best]-te).toFixed(2)+' s<br>'+vals.map((v,k)=>`<span style="color:${this.colors[k]}">●</span> ${this.fmt(v[best-a],2)}`).join('<br>');
+   this.tip.style.left=Math.min(px+10,W-110)+'px';this.tip.style.top='28px'}
+ }}
+const f2=(v,d=1)=>v.toFixed(d);
+const ch={
+ semg:new Chart('c_semg',[v=>v[0]*ADCV*DIV],['#ff6b81'],(v,d=1)=>f2(v,d==2?3:2)),
+ acc:new Chart('c_acc',[v=>v[0]/ACC,v=>v[1]/ACC,v=>v[2]/ACC],['#4dabf7','#51cf66','#fcc419'],(v,d=1)=>f2(v,d==2?3:1)),
+ gyr:new Chart('c_gyr',[v=>v[3]/GYR,v=>v[4]/GYR,v=>v[5]/GYR],['#4dabf7','#51cf66','#fcc419'],(v,d=1)=>f2(v,0)),
+ ppg:new Chart('c_ppg',[v=>v[0],v=>v[1]],['#ff6b81','#4dabf7'],(v)=>Math.round(v/1000)+'k')
+};
+function sel(){const ks=key('semg'),n=ks?ks.slice(4):null;const ki=(n&&D['imu'+n])?'imu'+n:key('imu');return{semg:D[ks]||EMPTY,imu:D[ki]||EMPTY,ppg:D[key('ppg')]||EMPTY}}
+function draw(){
+ const win=+$('win').value,te=paused?frozen:tEnd(),S=sel();
+ ch.semg.draw(S.semg,te,win,[0,0.5],true,LIM,BORG);ch.acc.draw(S.imu,te,win,[-1.2,1.2]);ch.gyr.draw(S.imu,te,win,[-30,30]);
+ if(S.ppg.t.length){$('p_ppg').style.display='block';ch.ppg.draw(S.ppg,te,win)}
+}
+function stats(){
+ const win=+$('win').value,te=tEnd(),X=sel(),S=X.semg,I=X.imu;
+ let n=S.t.length;if(n){const v=S.v[n-1][0]*ADCV*DIV;$('s_now').textContent=v.toFixed(2)+' V';
+  let sum=0,pk=0,cnt=0;for(let i=n-1;i>=0&&S.t[i]>=te-win;i--){const y=S.v[i][0]*ADCV*DIV;sum+=y;if(y>pk)pk=y;cnt++}
+  $('s_avg').textContent=(sum/cnt).toFixed(2)+' V';$('s_pk').textContent='pico '+pk.toFixed(2)+' V';
+  const w=$('warn');if(cnt>200&&pk<0.01){w.style.display='block';w.textContent='sEMG travado em 0 V: o pino D34 está em 0 V. Confira o fio do divisor (3K3/6K8) no D34 e se o sensor está energizado (±Vs).'}else w.style.display='none'}
+ n=I.t.length;if(n){const v=I.v[n-1],m=Math.hypot(v[0],v[1],v[2])/ACC;$('a_mag').textContent=m.toFixed(2)+' g'}
+}
+let last=performance.now(),cnts={semg:0,imu:0};
+async function poll(){
+ try{
+  const q=Object.keys(D).map(k=>k+'='+D[k].i).join('&');
+  const r=await (await fetch('/api?'+q)).json();
+  for(const k in r.streams){const s=r.streams[k];const d=D[k]||(D[k]={t:[],v:[],i:0});for(let a=0;a<s.t.length;a+=5000){d.t.push(...s.t.slice(a,a+5000));d.v.push(...s.v.slice(a,a+5000))}d.i=s.i;const g=k.replace(/[0-9]+$/,'');cnts[g]=(cnts[g]||0)+s.t.length;
+   const cap=(g=='semg'?200:100)*70;if(d.t.length>cap*1.5){d.t.splice(0,d.t.length-cap);d.v.splice(0,d.v.length-cap)}}
+  const nos=Object.entries(r.status.nos);$('nos').textContent=nos.length?nos.map(([n,s])=>n+': '+s).join(' · '):'sem nós';$('nos').className='chip '+(nos.length?'ok':'bad');
+  const p=Object.values(r.status.perda);$('perda').textContent='perda: '+(p.length?Math.max(...p).toFixed(2)+' %':'–');
+  const now=performance.now();if(now-last>1000){$('rate').textContent=Math.round(cnts.semg*1000/(now-last))+' · '+Math.round(cnts.imu*1000/(now-last));cnts={semg:0,imu:0};last=now}
+  BORG=r.status.borg||[];analise(r.status.analise);if(!paused){stats();draw()}
+ }catch(e){$('nos').textContent='sem conexão com o PC';$('nos').className='chip bad'}
+ setTimeout(poll,200);
+}
+function analise(a){
+ if(!a)return;$('msgs').innerHTML=(a.mensagens&&a.mensagens.length?a.mensagens:['aguardando dados…']).map(m=>'<li>'+m+'</li>').join('');
+ const m=a.semg;if(m){LIM=[{v:m.base,c:'#8b97b3',t:'repouso estimado'},{v:m.lim_on,c:'#fcc419',t:'acima disto conta como contração'}];$('m_estado').textContent=m.estado;$('m_bar').style.width=Math.min(100,m.pct)+'%';
+  $('m_pct').textContent=m.pct+' % da força máxima · '+m.reps+' repetições · '+m.volts+' V · escala '+m.modo;
+  const f=m.fadiga,cor={'sem sinais':'#3bb273','baixa':'#fcc419','moderada':'#ff922b','alta':'#e5484d','coletando':'#8b97b3'}[f.nivel];
+  $('f_nivel').textContent=f.nivel;$('f_nivel').style.color=cor;$('f_bar').style.width=(f.nivel=='coletando'?0:Math.max(6,Math.min(100,f.score/6*100)))+'%';$('f_bar').style.background=cor;
+  $('f_mot').innerHTML=f.motivos.map(x=>'<li>'+x+'</li>').join('')}
+ if(a.borg)$('b_ult').textContent='último: '+a.borg.valor+' ('+a.borg.texto+')';
+ $('cal_msg').textContent=a.cal_msg||'Sem calibração: use 1 e 2 para resultados mais confiáveis.';
+ const p=a.ppg||{};$('p_fc').textContent=p.fc?Math.round(p.fc):'–';$('p_spo2').textContent=p.spo2?Math.round(p.spo2):'–';$('p_q').textContent='Qualidade do sinal: '+(p.qual||'–');
+}
+borgUI();poll();addEventListener('resize',draw);
+</script></body></html>

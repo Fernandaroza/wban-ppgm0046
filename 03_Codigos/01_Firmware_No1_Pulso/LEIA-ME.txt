@@ -1,0 +1,4 @@
+FIRMWARE DO NO 1 (PULSO): MAX30102 (PPG) + MPU-6050 (IMU)
+Abra no Arduino IDE o arquivo  no1_pulso/no1_pulso.ino  (a pasta e o arquivo precisam ter o mesmo nome).
+Placa: ESP32 Dev Module. Nome Bluetooth do no: WBAN-N1. Use apenas bibliotecas que ja vem com o pacote esp32.
+Passo a passo completo no relatorio (secao "Guia de Reproducao").

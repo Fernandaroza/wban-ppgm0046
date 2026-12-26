@@ -1,0 +1,27 @@
+PAINEL NO COMPUTADOR (Python)
+
+Windows - clique duas vezes, nesta ordem:
+  1_INSTALAR_BIBLIOTECAS.bat        (so na primeira vez; precisa de Python 3.12 instalado)
+  2_RODAR_TESTES_AUTOMATICOS.bat    (deve terminar com "OK")
+  3_PAINEL_MODO_SIMULACAO.bat       (abre o painel com sinais simulados, sem sensores)
+  4_PAINEL_COM_OS_SENSORES.bat      (painel com os nos reais ligados)
+
+Depois, abra no navegador o endereco que aparece na janela preta (normalmente http://localhost:8000).
+
+Equivalente manual (PowerShell, dentro desta pasta):
+  py -3.12 -m pip install -r requirements.txt
+  py -3.12 dashboard.py --simular
+  py -3.12 dashboard.py
+
+macOS / Linux (nao validado pela equipe; usa o mesmo codigo):
+  python3 -m pip install -r requirements.txt
+  python3 dashboard.py --simular
+  python3 dashboard.py
+
+Arquivos:
+  dashboard.py / dashboard.html   painel ao vivo (devem ser sempre da mesma versao)
+  analise.py                      interpretacao dos sinais (repouso/contracao, repeticoes, fadiga, pulso, Borg)
+  coordenador.py                  conexao BLE e gravacao em CSV por linha de comando
+  wban_packet.py                  formato dos pacotes enviados pelos nos
+  ver_sessao.py                   grafico de uma sessao gravada (--pasta NOME, --ao-vivo)
+  test_wban_packet.py             testes automaticos do formato dos pacotes

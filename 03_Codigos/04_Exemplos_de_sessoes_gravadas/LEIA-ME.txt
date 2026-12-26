@@ -1,0 +1,4 @@
+Exemplos de arquivos CSV gravados nos testes de 19/12 (firmware anterior, antes da versao 2 do painel).
+Servem para ver o formato dos dados (semg.csv, imu.csv, ppg.csv) e para testar ver_sessao.py:
+  py -3.12 ver_sessao.py --pasta CAMINHO\sessao_dash_19dez
+Nao sao resultados de validacao.
