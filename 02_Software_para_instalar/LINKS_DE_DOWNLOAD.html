@@ -1,0 +1,19 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Programas para instalar</title><style>body{font-family:system-ui,Segoe UI,Arial,sans-serif;max-width:1000px;margin:24px auto;padding:0 16px;color:#14213D;line-height:1.5}
+h1{font-size:28px}h2{border-bottom:2px solid #0F766E;padding-bottom:4px;margin-top:40px}.card{border:1px solid #ccd;border-radius:10px;padding:16px;margin:18px 0;background:#fafaf7}
+img,video{max-width:100%;border-radius:6px}.small{color:#556;font-size:14px}code{background:#eef;padding:1px 5px;border-radius:4px}a{color:#0F766E}
+.warn{background:#fff4e0;border-left:5px solid #F2A33A;padding:10px 14px;margin:14px 0}</style>
+<h1>Programas para instalar</h1>
+<p>Instale nesta ordem. Os links são das páginas oficiais dos fabricantes. <a href="../00_COMECE_AQUI.html">Voltar ao índice</a></p>
+<div class="card"><h3>1. Python 3.12 (obrigatório, para o painel)</h3>
+<p><a href="https://www.python.org/downloads/release/python-31210/">Baixar Python 3.12.10 (página oficial; na tabela "Files", escolha <b>Windows installer (64-bit)</b>; no macOS, o instalador está na mesma página)</a></p>
+<p class="small">Na primeira tela do instalador, marque <b>Add python.exe to PATH</b> e deixe marcada a opção do <b>py launcher</b>; depois clique em <b>Install Now</b>. Para conferir, abra o PowerShell e digite <code>py -3.12 --version</code>: deve aparecer <code>Python 3.12.x</code>.</p></div>
+<div class="card"><h3>2. Arduino IDE 2 (só se for regravar os ESP32)</h3>
+<p><a href="https://www.arduino.cc/en/software">Baixar Arduino IDE 2 (página oficial; escolha o seu sistema operacional)</a></p></div>
+<div class="card"><h3>3. Pacote de placas ESP32 (dentro da Arduino IDE)</h3>
+<p>Em <b>Arquivo → Preferências</b>, no campo <b>URLs adicionais para gerenciadores de placas</b>, cole:</p><p><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></p>
+<p>Depois abra o <b>Gerenciador de placas</b> (ícone da barra lateral), procure <b>esp32</b> (autor <b>Espressif Systems</b>; não o "Arduino ESP32 Boards") e clique em <b>Instalar</b>. <a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html">Guia oficial da Espressif</a></p></div>
+<div class="card"><h3>4. Driver USB da placa ESP32 (só se o computador não reconhecer a placa)</h3>
+<p>Muitas placas ESP32 DevKit usam o chip CP210x: <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers">driver oficial da Silicon Labs</a>. Se o chip impresso na placa for CH340, o driver é do fabricante WCH. Em Windows 10 e 11, o driver costuma ser instalado sozinho; use este item apenas se a porta COM não aparecer no Gerenciador de Dispositivos.</p></div>
+<div class="card"><h3>5. Navegador</h3><p>Qualquer navegador atual (Chrome, Edge ou Firefox) abre o painel. Não é preciso instalar mais nada.</p></div>
+<div class="card"><h3>6. Opcional: aplicativo de celular para testar o Bluetooth dos nós</h3><p>O aplicativo <b>nRF Connect for Mobile</b> (da Nordic Semiconductor, nas lojas Android e iOS) mostra os nós <code>WBAN-N1</code> e <code>WBAN-N2</code> anunciando, sem precisar do notebook.</p></div>
+</html>

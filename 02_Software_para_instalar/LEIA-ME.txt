@@ -1,0 +1,3 @@
+Abra LINKS_DE_DOWNLOAD.html no navegador. Ele traz os links oficiais, na ordem de instalacao:
+1. Python 3.12 (obrigatorio)  2. Arduino IDE 2 (so para regravar)  3. Pacote de placas esp32  4. Driver USB (se precisar)  5. Navegador
+Nao incluimos os instaladores aqui para voce baixar sempre a versao oficial e verificada.
